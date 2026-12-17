@@ -19,7 +19,7 @@ class Tab(TypedDict):
 
 
 class TabHelper(html.Div):
-    """Component for reducing boilerplate for definig tabbed views."""
+    """Component for defining tabbed views with reduced boilerplate."""
 
     def __init__(
             self,
