@@ -3,7 +3,6 @@
 import json
 import logging
 from asyncio import create_task
-from functools import partial
 from pathlib import Path
 from typing import Any, Optional
 
@@ -255,15 +254,8 @@ class ComponentTab:
 
             vuetify.VCardTitle("Navigation Components")
             with GridLayout(classes="mb-4", columns=2, valign="center"):
-                TabHelper([
-                    {"name": "Tab 1"},
-                    {"name": "Tab 2"},
-                    {"name": "Tab 3"}
-                ])
-                TabHelper([
-                    {"name": "Tab 1"},
-                    {"name": "Tab 2"}
-                ], direction="vertical")
+                TabHelper([{"name": "Tab 1"}, {"name": "Tab 2"}, {"name": "Tab 3"}])
+                TabHelper([{"name": "Tab 1"}, {"name": "Tab 2"}], direction="vertical")
 
             vuetify.VCardTitle("Data Selection Widgets")
             with GridLayout(classes="mb-1", columns=2, valign="center"):
@@ -573,11 +565,16 @@ class App(ThemedApp):
                 InputField(text="Text Button", type="button")
             # [slot child example complete]
 
-            TabHelper([
-                {"name": "Components", "content": lambda: ComponentTab(self.config_vm, self.local_storage)},
-                {"name": "Full-screen Layout", "content": lambda: FullScreenTab()},
-                {"name": "Alignment Tests", "content": lambda: AlignmentTab()},
-            ], v_model="config.active_tab", use_app_layout=True, classes="pl-6")
+            TabHelper(
+                [
+                    {"name": "Components", "content": lambda: ComponentTab(self.config_vm, self.local_storage)},
+                    {"name": "Full-screen Layout", "content": lambda: FullScreenTab()},
+                    {"name": "Alignment Tests", "content": lambda: AlignmentTab()},
+                ],
+                v_model="config.active_tab",
+                use_app_layout=True,
+                classes="pl-6",
+            )
 
             with layout.post_content:
                 html.Div("Sticky Bottom Content", classes="text-center w-100")

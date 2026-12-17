@@ -19,10 +19,13 @@ def test_tab_helper() -> None:
         def create_ui(self) -> None:
             with super().create_ui() as layout:
                 with layout.content:
-                    tab_helper = TabHelper([
-                        {"name": "Tab 1", "content": lambda: html.Span("Tab 1 Content")},
-                        {"name": "Tab 2", "content": "Tab 2 Content"}
-                    ], v_model="test")
+                    tab_helper = TabHelper(
+                        [
+                            {"name": "Tab 1", "content": lambda: html.Span("Tab 1 Content")},
+                            {"name": "Tab 2", "content": "Tab 2 Content"},
+                        ],
+                        v_model="test",
+                    )
 
                     assert len(tab_helper.children) == 3
                     assert isinstance(tab_helper.children[0], vuetify.VTabs)
@@ -62,18 +65,17 @@ def test_tab_helper_rendering_directives() -> None:
         def create_ui(self) -> None:
             with super().create_ui() as layout:
                 with layout.content:
-                    tab_helper = TabHelper([
-                        {"name": "Tab 1", "content": "Tab 1 Content"},
-                        {"name": "Tab 2", "content": "Tab 2 Content"}
-                    ])
+                    tab_helper = TabHelper(
+                        [{"name": "Tab 1", "content": "Tab 1 Content"}, {"name": "Tab 2", "content": "Tab 2 Content"}]
+                    )
 
                     assert tab_helper.children[1].v_if is not None and tab_helper.children[1].v_show is None
                     assert tab_helper.children[2].v_if is not None and tab_helper.children[2].v_show is None
 
-                    tab_helper = TabHelper([
-                        {"name": "Tab 1", "content": "Tab 1 Content"},
-                        {"name": "Tab 2", "content": "Tab 2 Content"}
-                    ], rendering_directive="v_show")
+                    tab_helper = TabHelper(
+                        [{"name": "Tab 1", "content": "Tab 1 Content"}, {"name": "Tab 2", "content": "Tab 2 Content"}],
+                        rendering_directive="v_show",
+                    )
 
                     assert tab_helper.children[1].v_if is None and tab_helper.children[1].v_show is not None
                     assert tab_helper.children[2].v_if is None and tab_helper.children[2].v_show is not None

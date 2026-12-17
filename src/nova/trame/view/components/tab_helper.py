@@ -1,4 +1,5 @@
 """Component for reducing boilerplate for defining tabbed views."""
+
 from contextlib import nullcontext
 from functools import partial
 from typing import Any, Callable, List, Literal, Tuple, TypedDict, Union
@@ -22,13 +23,13 @@ class TabHelper(html.Div):
     """Component for defining tabbed views with reduced boilerplate."""
 
     def __init__(
-            self,
-            tab_list: List[Tab],
-            v_model: Union[str, Tuple] = "",
-            use_app_layout: bool = False,
-            rendering_directive: Literal["v_if", "v_show"] = "v_if",
-            **kwargs: Any
-        ) -> None:
+        self,
+        tab_list: List[Tab],
+        v_model: Union[str, Tuple] = "",
+        use_app_layout: bool = False,
+        rendering_directive: Literal["v_if", "v_show"] = "v_if",
+        **kwargs: Any,
+    ) -> None:
         """Constructor for TabHelper.
 
         Parameters
