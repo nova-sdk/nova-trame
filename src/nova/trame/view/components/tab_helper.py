@@ -25,10 +25,35 @@ class TabHelper(html.Div):
             self,
             tab_list: List[Tab],
             v_model: Union[str, Tuple] = "",
-            app: bool = False,
+            use_app_layout: bool = False,
             rendering_directive: Literal["v_if", "v_show"] = "v_if",
             **kwargs: Any
         ) -> None:
+        """Constructor for TabHelper.
+
+        Parameters
+        ----------
+        tab_list : str
+            Component id. Should be used consistently with ToolRunner and other components. Note that this parameter
+            does not support Trame bindings.
+        v_model : Union[str, Tuple], optional
+            The v-model for this component. If unset, nova-trame will manage the state automatically, but you won't be
+            able to programmatically control the field in your application.
+        use_app_layout : bool, optional
+            Whether or not these tabs are connected to the main application layout. This should be True for at most one
+            TabHelper in your application. Multiple uses will produce unpredictable results in the user interface.
+        rendering_directive : Literal["v_if", "v_show"], optional
+            Which Vue directive to use for rendering. "v_if" causes a tab's content to be removed from the user
+            interface when the tab isn't selected. "v_show" causes the tab's content to be present, but hidden, when the
+            tab isn't selected. https://vuejs.org/guide/essentials/conditional.html#v-if-vs-v-show provides guidance if
+            you are unsure.
+        kwargs : Any, optional
+            All additional keyword arguments will be passed to vuetify.VTabs.
+
+        Returns
+        -------
+        None
+        """
         app_reference = get_app()
         if not app_reference:
             return
@@ -46,13 +71,13 @@ class TabHelper(html.Div):
         names = [tab["name"] for tab in tab_list]
         contents = [tab.get("content", html.Div) for tab in tab_list]
 
-        with app_reference.layout.pre_content if app else self:
+        with app_reference.layout.pre_content if use_app_layout else self:
             with client.DeepReactive(self._model_name) if "." in self._field_name else nullcontext():
                 with vuetify.VTabs(v_model=self._field_name, **kwargs):
                     for index, name in enumerate(names):
                         vuetify.VTab(name, value=index)
 
-        with app_reference.layout.content if app else self:
+        with app_reference.layout.content if use_app_layout else self:
             for index, content in enumerate(contents):
                 if content is None or isinstance(content, str):
                     content = partial(html.Div, content)

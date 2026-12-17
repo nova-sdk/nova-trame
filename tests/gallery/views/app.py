@@ -577,7 +577,7 @@ class App(ThemedApp):
                 {"name": "Components", "content": lambda: ComponentTab(self.config_vm, self.local_storage)},
                 {"name": "Full-screen Layout", "content": lambda: FullScreenTab()},
                 {"name": "Alignment Tests", "content": lambda: AlignmentTab()},
-            ], v_model="config.active_tab", app=True, classes="pl-6")
+            ], v_model="config.active_tab", use_app_layout=True, classes="pl-6")
 
             with layout.post_content:
                 html.Div("Sticky Bottom Content", classes="text-center w-100")
