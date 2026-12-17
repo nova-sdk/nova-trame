@@ -3,6 +3,7 @@
 import json
 import logging
 from asyncio import create_task
+from functools import partial
 from pathlib import Path
 from typing import Any, Optional
 
@@ -27,6 +28,7 @@ from nova.trame.view.components import DataSelector, FileUpload, InputField, Per
 from nova.trame.view.components.execution_buttons import ExecutionButtons
 from nova.trame.view.components.ornl import NeutronDataSelector
 from nova.trame.view.components.progress_bar import ProgressBar
+from nova.trame.view.components.tab_helper import TabHelper
 from nova.trame.view.components.tool_outputs import ToolOutputWindows
 from nova.trame.view.components.visualization import Interactive2DPlot, MatplotlibFigure
 from nova.trame.view.layouts import GridLayout, HBoxLayout, VBoxLayout
@@ -253,14 +255,15 @@ class ComponentTab:
 
             vuetify.VCardTitle("Navigation Components")
             with GridLayout(classes="mb-4", columns=2, valign="center"):
-                with vuetify.VTabs():
-                    vuetify.VTab("Tab 1")
-                    vuetify.VTab("Tab 2")
-                    vuetify.VTab("Tab 3")
-
-                with vuetify.VTabs(direction="vertical"):
-                    vuetify.VTab("Tab 1")
-                    vuetify.VTab("Tab 2")
+                TabHelper([
+                    {"name": "Tab 1"},
+                    {"name": "Tab 2"},
+                    {"name": "Tab 3"}
+                ])
+                TabHelper([
+                    {"name": "Tab 1"},
+                    {"name": "Tab 2"}
+                ], direction="vertical")
 
             vuetify.VCardTitle("Data Selection Widgets")
             with GridLayout(classes="mb-1", columns=2, valign="center"):
@@ -570,17 +573,11 @@ class App(ThemedApp):
                 InputField(text="Text Button", type="button")
             # [slot child example complete]
 
-            with layout.pre_content:
-                with client.DeepReactive("config"):
-                    with vuetify.VTabs(v_model="config.active_tab", classes="pl-6"):
-                        vuetify.VTab("Components", value=0)
-                        vuetify.VTab("Full-screen Layout", value=1)
-                        vuetify.VTab("Alignment Tests", value=2)
-
-            with layout.content:
-                ComponentTab(self.config_vm, self.local_storage, v_if="config.active_tab == 0")
-                FullScreenTab(v_if="config.active_tab == 1")
-                AlignmentTab(v_if="config.active_tab == 2")
+            TabHelper([
+                {"name": "Components", "content": lambda: ComponentTab(self.config_vm, self.local_storage)},
+                {"name": "Full-screen Layout", "content": lambda: FullScreenTab()},
+                {"name": "Alignment Tests", "content": lambda: AlignmentTab()},
+            ], v_model="config.active_tab", app=True, classes="pl-6")
 
             with layout.post_content:
                 html.Div("Sticky Bottom Content", classes="text-center w-100")
