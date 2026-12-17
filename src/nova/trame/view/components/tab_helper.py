@@ -2,7 +2,7 @@
 
 from contextlib import nullcontext
 from functools import partial
-from typing import Any, Callable, List, Literal, Tuple, TypedDict, Union
+from typing import Any, Callable, List, Literal, NotRequired, Tuple, TypedDict, Union
 
 from trame.widgets import client, html
 from trame.widgets import vuetify3 as vuetify
@@ -16,7 +16,7 @@ class Tab(TypedDict):
     """Enforce input format for tabs."""
 
     name: str
-    content: Callable[[], AbstractElement]
+    content: NotRequired[Union[str, Callable[[], AbstractElement]]]
 
 
 class TabHelper(html.Div):
