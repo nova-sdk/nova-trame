@@ -34,9 +34,15 @@ class TabHelper(html.Div):
 
         Parameters
         ----------
-        tab_list : str
-            Component id. Should be used consistently with ToolRunner and other components. Note that this parameter
-            does not support Trame bindings.
+        tab_list : List[Tab]
+            List of tabs to add to the user interface. The format of each tab is:
+
+            .. code-block:: python
+
+                {"name": "Your Tab Name", "content": tab_content_generator}
+
+            Note that tab_content_generator should be a Python function (anonymous or named) for practical use. String
+            support is mainly intended for test purposes.
         v_model : Union[str, Tuple], optional
             The v-model for this component. If unset, nova-trame will manage the state automatically, but you won't be
             able to programmatically control the field in your application.
