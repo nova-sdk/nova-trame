@@ -50,6 +50,10 @@ General Purpose Components
     :members:
     :special-members: __new__
 
+.. autoclass:: nova.trame.view.components.TabHelper
+    :members:
+    :special-members: __init__
+
 .. autoclass:: nova.trame.view.components.PersistentDialog
     :members:
     :special-members: __new__

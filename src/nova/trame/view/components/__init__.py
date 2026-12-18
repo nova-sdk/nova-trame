@@ -5,6 +5,7 @@ from .input_field import InputField
 from .persistent_dialog import PersistentDialog
 from .progress_bar import ProgressBar
 from .remote_file_input import RemoteFileInput
+from .tab_helper import TabHelper
 from .tool_outputs import ToolOutputWindows
 
 __all__ = [
@@ -15,5 +16,6 @@ __all__ = [
     "ProgressBar",
     "PersistentDialog",
     "RemoteFileInput",
+    "TabHelper",
     "ToolOutputWindows",
 ]
