@@ -1,6 +1,7 @@
 ### nova-trame, 1.12.0
 
 * Add `TabHelper` to make creating tabbed views simpler (thanks to John Duggan).
+* Updated style of VCard inside of overlays (e.g. VDialog) (thanks to John Duggan).
 
 ### nova-trame, 1.11.0
 
