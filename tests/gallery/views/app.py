@@ -226,7 +226,11 @@ class ComponentTab:
                     with vuetify.Template(v_slot_activator="{ props }"):
                         InputField(v_bind="props", text="Open Dialog", type="button")
                     with vuetify.Template(v_slot_default=True):
-                        vuetify.VCard(title="Dialog")
+                        with vuetify.VCard(prepend_icon="mdi-test-tube", title="Test Dialog"):
+                            vuetify.VCardText("Hello World.")
+                            with vuetify.VCardActions():
+                                vuetify.VBtn("Action 1")
+                                vuetify.VBtn("Action 2")
                 with PersistentDialog(v_model="config.dialog_open", max_width=500):
                     vuetify.VCard(title="Dialog")
                 InputField(text="Persistent Dialog", type="button", click=self.view_model.open_persistent_dialog)
