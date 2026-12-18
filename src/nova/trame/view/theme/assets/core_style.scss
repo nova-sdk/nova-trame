@@ -6,6 +6,16 @@
         font-size: 0.75rem;
     }
 
+    &.v-overlay {
+        .v-card-item, .v-card-title {
+            font-size: 1.25rem;
+        }
+
+        .v-card-actions {
+            justify-content: center !important;
+        }
+    }
+
     html {
         overflow-y: auto;
     }
