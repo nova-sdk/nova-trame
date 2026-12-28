@@ -54,7 +54,7 @@ class BackgroundWorker(AbstractElement):
         with app.layout.pre_content:
             style = f"text-align: center; top: 64px; {kwargs.pop('style', '')}"
             with vuetify.VProgressLinear(
-                v_if=f"{self.state_name}.value > 0",
+                v_if=f"{self.state_name}.running",
                 v_model=f"{self.state_name}.value",
                 absolute=True,
                 height=20,
