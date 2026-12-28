@@ -1,8 +1,10 @@
 """Module for the BackgroundWorker view model."""
 
+import inspect
 import threading
+import traceback
 from collections.abc import Callable
-from typing import Any
+from typing import Any, Optional
 
 from pydantic import BaseModel, Field
 
@@ -11,6 +13,10 @@ from nova.mvvm.interface import BindingInterface
 
 class TaskCancelled(BaseException):
     """Raised inside a background task when the user requests cancellation."""
+
+
+# Returned in place of a result when a task is cancelled, as tasks can legitimately return None.
+_CANCELLED = object()
 
 
 class BackgroundWorkerState(BaseModel):
@@ -27,9 +33,10 @@ class BackgroundWorkerState(BaseModel):
 class BackgroundWorkerViewModel:
     """A view model responsible for managing a background task connected to a VProgress widget."""
 
-    def __init__(self, task: Callable, binding: BindingInterface) -> None:
+    def __init__(self, task: Callable, binding: BindingInterface, on_result: Optional[Callable] = None) -> None:
         self.task = task
         self.binding = binding
+        self.result_callback = on_result
 
         self.cancel_event = threading.Event()
         self.state = BackgroundWorkerState()
@@ -45,7 +52,13 @@ class BackgroundWorkerViewModel:
             try:
                 return self.task(*args, progress=check_progress, **kwargs)
             except TaskCancelled:
-                return None
+                return _CANCELLED
+            except SystemExit as e:
+                # This only ends the thread, and the worker does not treat it as an error.
+                if e.code in (None, 0):
+                    return None
+                message = e.code if isinstance(e.code, str) else f"Task exited with code {e.code}"
+                raise RuntimeError(message) from e
 
         return wrapped
 
@@ -81,6 +94,19 @@ class BackgroundWorkerViewModel:
 
         self.state_bind.update_in_view(self.state)
 
+    async def on_result(self, result: Any) -> None:
+        if self.result_callback is None or result is _CANCELLED:
+            return
+
+        try:
+            response = self.result_callback(result)
+            if inspect.isawaitable(response):
+                await response
+        except Exception as e:
+            # The worker only logs exceptions raised by callbacks, so they need to be reported to the user here.
+            traceback.print_exc()
+            self.on_error(type(e), e, traceback.format_exc())
+
     def reset_state(self) -> None:
         self.state.cancelling = False
         self.state.message = ""
@@ -89,7 +115,7 @@ class BackgroundWorkerViewModel:
 
         self.state_bind.update_in_view(self.state)
 
-    def run_task(self) -> None:
+    def run_task(self, *args: Any, **kwargs: Any) -> None:
         if self.state.running:
             return
 
@@ -99,9 +125,16 @@ class BackgroundWorkerViewModel:
         self.state.running = True
         self.state_bind.update_in_view(self.state)
 
-        self.worker = self.binding.new_worker(self._make_task_cancellable(self.cancel_event))
+        self.worker = self.binding.new_worker(self._make_task_cancellable(self.cancel_event), *args, **kwargs)
         self.worker.connect_progress(self.on_progress)
         self.worker.connect_error(self.on_error)
+        self.worker.connect_result(self.on_result)
         self.worker.connect_finished(self.reset_state)
 
-        self.worker.start()
+        try:
+            self.worker.start()
+        except Exception:
+            # The thread may already be running, so ask it to stop the next time it reports progress.
+            self.cancel_event.set()
+            self.reset_state()
+            raise
