@@ -1,3 +1,6 @@
+from nova.trame.view_model.background_worker import TaskCancelled
+
+from .background_worker import BackgroundWorker
 from .data_selector import DataSelector
 from .execution_buttons import ExecutionButtons
 from .file_upload import FileUpload
@@ -9,6 +12,7 @@ from .tab_helper import TabHelper
 from .tool_outputs import ToolOutputWindows
 
 __all__ = [
+    "BackgroundWorker",
     "DataSelector",
     "ExecutionButtons",
     "FileUpload",
@@ -17,5 +21,6 @@ __all__ = [
     "PersistentDialog",
     "RemoteFileInput",
     "TabHelper",
+    "TaskCancelled",
     "ToolOutputWindows",
 ]
