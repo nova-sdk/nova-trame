@@ -64,7 +64,13 @@ class BackgroundWorker(AbstractElement):
             ):
                 html.Span(f"{{{{ {self.state_name}.message }}}}")
                 if cancellable:
-                    vuetify.VBtn("Cancel", disabled=(f"{self.state_name}.cancelling",), click=self.vm.cancel_task)
+                    vuetify.VBtn(
+                        "Cancel",
+                        classes="ml-1",
+                        disabled=(f"{self.state_name}.cancelling",),
+                        variant="text",
+                        click=self.vm.cancel_task,
+                    )
 
     def create_vm(self, task: Callable) -> None:
         server = get_server(None, client_type="vue3")
