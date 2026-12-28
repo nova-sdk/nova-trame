@@ -195,6 +195,24 @@ def test_background_worker_stacks_progress() -> None:
     MyTrameApp()
 
 
+def test_background_worker_adds_nothing_where_created() -> None:
+    class MyTrameApp(ThemedApp):
+        def __init__(self) -> None:
+            super().__init__(server=get_server("worker_placement", client_type="vue3"))
+            self.create_ui()
+
+        def create_ui(self) -> None:
+            with super().create_ui() as layout:
+                with layout.content:
+                    worker = BackgroundWorker(lambda progress: None)
+                    button = vuetify.VBtn("Run", click=(worker, "[1]"))
+
+                assert layout.content.children == [button]
+                assert "@click=" in button.html
+
+    MyTrameApp()
+
+
 def test_background_worker_without_app(monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture) -> None:
     monkeypatch.setattr(ThemedApp, "instances", {})
 

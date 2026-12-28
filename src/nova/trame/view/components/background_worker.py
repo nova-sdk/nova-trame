@@ -2,12 +2,12 @@
 
 import logging
 from collections.abc import Callable
+from itertools import count
 from typing import Any, Optional
 
 from trame.app import get_server
 from trame.widgets import html
 from trame.widgets import vuetify3 as vuetify
-from trame_client.widgets.core import AbstractElement
 
 from nova.mvvm.trame_binding import TrameBinding
 from nova.trame import ThemedApp, get_app
@@ -15,12 +15,14 @@ from nova.trame.view_model.background_worker import BackgroundWorkerViewModel
 
 logger = logging.getLogger(__name__)
 
+_worker_ids = count(1)
+
 
 class _WorkerStack(html.Div):
     """Holds the progress bars of all workers in an app so that they stack instead of covering each other."""
 
 
-class BackgroundWorker(AbstractElement):
+class BackgroundWorker:
     """Defers event handler to a background task and automatically displays progress to the user."""
 
     def __init__(
@@ -53,8 +55,7 @@ class BackgroundWorker(AbstractElement):
         -------
         None
         """
-        super().__init__("backgroundworker")
-        self.state_name = f"nova__backgroundworker__{self._id}"
+        self.state_name = f"nova__backgroundworker__{next(_worker_ids)}"
 
         app = get_app()
         if app is None:
