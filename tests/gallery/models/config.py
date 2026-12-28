@@ -34,6 +34,7 @@ class Config(BaseModel):
     )
     validation_test: List[List[int]] = Field(default=[[0], [0], [0]], title="Set Less Than 0 For Error")
     value: int = Field(default=0, description="This field is validated via Pydantic.", title="Pydantic Field")
+    worker_result: str = Field(default="None")
 
     @field_validator("validation_test", mode="after")
     @classmethod
