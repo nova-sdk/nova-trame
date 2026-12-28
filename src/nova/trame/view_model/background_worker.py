@@ -17,6 +17,8 @@ class BackgroundWorkerState(BaseModel):
     """Pydantic class for tracking BackgroundWorker state."""
 
     cancelling: bool = Field(default=False)
+    error_message: str = Field(default="")
+    error_visible: bool = Field(default=False)
     message: str = Field(default="")
     running: bool = Field(default=False)
     value: int = Field(default=0)
@@ -57,6 +59,19 @@ class BackgroundWorkerViewModel:
 
         self.state_bind.update_in_view(self.state)
 
+    def dismiss_error(self) -> None:
+        # The message is kept so that it does not vanish while the snackbar is animating out.
+        self.state.error_visible = False
+
+        self.state_bind.update_in_view(self.state)
+
+    def on_error(self, exc_type: type[BaseException], exc: BaseException, _traceback: str) -> None:
+        details = str(exc)
+        self.state.error_message = f"{exc_type.__name__}: {details}" if details else exc_type.__name__
+        self.state.error_visible = True
+
+        self.state_bind.update_in_view(self.state)
+
     def on_progress(self, message: str, value: int) -> None:
         if self.state.cancelling:
             return
@@ -80,11 +95,13 @@ class BackgroundWorkerViewModel:
 
         self.cancel_event = threading.Event()
 
+        self.state.error_visible = False
         self.state.running = True
         self.state_bind.update_in_view(self.state)
 
         self.worker = self.binding.new_worker(self._make_task_cancellable(self.cancel_event))
         self.worker.connect_progress(self.on_progress)
+        self.worker.connect_error(self.on_error)
         self.worker.connect_finished(self.reset_state)
 
         self.worker.start()

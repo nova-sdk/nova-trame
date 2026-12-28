@@ -24,7 +24,8 @@ class BackgroundWorker(AbstractElement):
         task : Callable
             The function to run in the background. It must accept a `progress` keyword argument, which is a function
             that takes a message (str) and a value (int) to display to the user. You should call the `progress`
-            function whenever you have meaningful updates on the background task to report to users.
+            function whenever you have meaningful updates on the background task to report to users. If the function
+            raises an exception, its type and message are briefly shown to the user in a snackbar.
         cancellable : bool
             If True, a cancel button is shown alongside the progress. Cancellation takes effect the next time the task
             calls `progress`.
@@ -71,6 +72,18 @@ class BackgroundWorker(AbstractElement):
                         variant="text",
                         click=self.vm.cancel_task,
                     )
+
+            # Dismissal goes through the view model instead of v_model, as syncing the entire state from the client
+            # could overwrite newer progress updates from the server.
+            with vuetify.VSnackbar(
+                f"{{{{ {self.state_name}.error_message }}}}",
+                color="error",
+                model_value=(f"{self.state_name}.error_visible",),
+                timeout=10000,
+                update_modelValue=self.vm.dismiss_error,
+            ):
+                with vuetify.Template(v_slot_actions=True):
+                    vuetify.VBtn("Close", variant="text", click=self.vm.dismiss_error)
 
     def create_vm(self, task: Callable) -> None:
         server = get_server(None, client_type="vue3")
