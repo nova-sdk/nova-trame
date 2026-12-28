@@ -238,10 +238,10 @@ class MatplotlibFigure(matplotlib.Figure):
                 warn("id parameter to MatplotlibFigure is ignored when webagg=True.", stacklevel=1)
 
             self._port = MatplotlibFigure._get_free_port()
-            self._id = f"nova_mpl_{self._port}"
+            self._dom_id = f"nova_mpl_{self._port}"
             kwargs["classes"] += " nova-mpl"
 
-            html.Div(id=self._id, **kwargs)
+            html.Div(id=self._dom_id, **kwargs)
 
             self._figure = figure
             self._initialized = False
@@ -253,9 +253,9 @@ class MatplotlibFigure(matplotlib.Figure):
             self.update()
         else:
             super().__init__(figure, **kwargs)
-            self._id = self._key
+            self._dom_id = self._key
 
-        self._query_selector = f"window.document.querySelector('#{self._id}')"
+        self._query_selector = f"window.document.querySelector('#{self._dom_id}')"
         self._trigger = (
             f"if ({self._query_selector} === null) {{ return; }}"
             # webagg figures receive a fixed width and height. This blocks the flexbox scaling, so I temporarily hide
@@ -266,7 +266,7 @@ class MatplotlibFigure(matplotlib.Figure):
             # Revert the display value to allow the figure to render again.
             f"window.document.querySelectorAll('.nova-mpl').forEach((item) => {{ item.style.display = ''; }});"
             "window.trame.trigger("
-            f"  '{self._id}_resize',"
+            f"  '{self._dom_id}_resize',"
             f"  [height, width]"
             ");"
         )
@@ -276,13 +276,13 @@ class MatplotlibFigure(matplotlib.Figure):
                 # ResizeObserver is necessary to detect changes in size unrelated to the viewport size such as when
                 # content is conditionally rendered that changes the size of the figure's container.
                 "const resizeObserver = new window.ResizeObserver(() => {"
-                f"  window.delay_manager.debounce('{self._id}', function() {{ {self._trigger} }}, 500);"
+                f"  window.delay_manager.debounce('{self._dom_id}', function() {{ {self._trigger} }}, 500);"
                 "});"
                 f"resizeObserver.observe({self._query_selector}.parentNode);"
             )
         ).exec
 
-        @self._server.controller.trigger(f"{self._id}_resize")
+        @self._server.controller.trigger(f"{self._dom_id}_resize")
         def resize_figure(height: int, width: int) -> None:
             if self._figure:
                 if self._webagg:
