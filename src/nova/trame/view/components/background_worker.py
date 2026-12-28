@@ -35,19 +35,18 @@ class BackgroundWorker(AbstractElement):
         -------
         None
         """
-        self.cancellable = cancellable
         super().__init__("backgroundworker")
         self.state_name = f"nova__backgroundworker__{self._id}"
 
         self.create_vm(task)
         self.vm.state_bind.connect(self.state_name)
 
-        self.create_ui(**kwargs)
+        self.create_ui(cancellable, **kwargs)
 
     def __call__(self) -> None:
         self.vm.run_task()
 
-    def create_ui(self, **kwargs: Any) -> None:
+    def create_ui(self, cancellable: bool, **kwargs: Any) -> None:
         app = get_app()
         if app is None:
             return
@@ -64,7 +63,7 @@ class BackgroundWorker(AbstractElement):
                 **kwargs,
             ):
                 html.Span(f"{{{{ {self.state_name}.message }}}}")
-                if self.cancellable:
+                if cancellable:
                     vuetify.VBtn("Cancel", disabled=(f"{self.state_name}.cancelling",), click=self.vm.cancel_task)
 
     def create_vm(self, task: Callable) -> None:
