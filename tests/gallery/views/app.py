@@ -23,7 +23,14 @@ from nova.common.job import ToolOutputs, WorkState
 from nova.common.signals import Signal, ToolCommand, get_signal_id
 from nova.mvvm.trame_binding import TrameBinding
 from nova.trame import ThemedApp
-from nova.trame.view.components import DataSelector, FileUpload, InputField, PersistentDialog, RemoteFileInput
+from nova.trame.view.components import (
+    BackgroundWorker,
+    DataSelector,
+    FileUpload,
+    InputField,
+    PersistentDialog,
+    RemoteFileInput,
+)
 from nova.trame.view.components.execution_buttons import ExecutionButtons
 from nova.trame.view.components.ornl import NeutronDataSelector
 from nova.trame.view.components.progress_bar import ProgressBar
@@ -408,6 +415,44 @@ class ComponentTab:
                 ):
                     with vuetify.Template(v_slot_actions=True):
                         InputField(text="Close", type="button", click="snackbar = false")
+            html.P("BackgroundWorker (start several at once to see their progress stack)", classes="mt-4")
+            with GridLayout(columns=4, halign="center", valign="center"):
+                InputField(
+                    id="worker-run",
+                    text="Run Task",
+                    type="button",
+                    click=(
+                        BackgroundWorker(self.view_model.run_worker, on_result=self.view_model.set_worker_result),
+                        "[10]",
+                    ),
+                )
+                InputField(
+                    id="worker-cancellable",
+                    text="Run Cancellable Task",
+                    type="button",
+                    click=(
+                        BackgroundWorker(
+                            self.view_model.run_worker,
+                            cancellable=True,
+                            on_result=self.view_model.set_worker_result,
+                            color="primary",
+                        ),
+                        "[30]",
+                    ),
+                )
+                InputField(
+                    id="worker-fail",
+                    text="Run Failing Task",
+                    type="button",
+                    click=BackgroundWorker(self.view_model.run_failing_worker),
+                )
+                InputField(
+                    id="worker-exit",
+                    text="Run Exiting Task",
+                    type="button",
+                    click=BackgroundWorker(self.view_model.run_exiting_worker),
+                )
+            html.P("Last result: {{ config.worker_result }}", id="worker-result")
 
             vuetify.VCardTitle("Visualization Components")
             self.plot = Interactive2DPlot(

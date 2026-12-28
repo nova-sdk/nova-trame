@@ -49,6 +49,19 @@
         margin-bottom: 12px !important;
     }
 
+    /* Background worker progress is overlaid on the page, so it should not count as content. */
+    .nova-pre-content:not(:has(> :not(.nova-background-workers))) {
+        margin-bottom: 12px !important;
+    }
+
+    .nova-background-workers {
+        left: 0;
+        position: absolute;
+        right: 0;
+        top: 64px;
+        z-index: 1;
+    }
+
     .nova-data-selector {
         .v-autocomplete .v-field .v-field__input {
             input {

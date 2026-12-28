@@ -72,6 +72,10 @@ General Purpose Components
     :members:
     :special-members: __init__
 
+.. autoclass:: nova.trame.view.components.BackgroundWorker
+    :members:
+    :special-members: __init__
+
 .. autoclass:: nova.trame.view.utilities.local_storage.LocalStorageManager
     :members:
     :special-members: __init__
