@@ -1,3 +1,7 @@
+### nova-trame, 1.13.0
+
+* Add `BackgroundWorker` to make background processing with user-facing updates easier (thanks to John Duggan).
+
 ### nova-trame, 1.12.0
 
 * Add `TabHelper` to make creating tabbed views simpler (thanks to John Duggan).
