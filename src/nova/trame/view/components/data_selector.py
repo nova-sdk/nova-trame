@@ -39,6 +39,7 @@ class DataSelector(vuetify.VDataTableVirtual):
         refresh_rate: Union[int, Tuple] = 30,
         select_strategy: Union[str, Tuple] = "all",
         show_selected_files: Union[bool, Tuple] = True,
+        resizable: bool = False,
         **kwargs: Any,
     ) -> None:
         """Constructor for DataSelector.
@@ -80,6 +81,10 @@ class DataSelector(vuetify.VDataTableVirtual):
         show_selected_files : Union[bool, Tuple], optional
             If true, then the currently selected files will be shown to the user below the directory and file selection
             widgets.
+        resizable : bool, optional
+            If true, then the user can drag the boundary between the directory browser and the file list to resize them.
+            This has no effect when the directory browser is hidden. Note that this parameter does not support Trame
+            bindings. Defaults to False.
         **kwargs
             All other arguments will be passed to the underlying
             `VDataTable component <https://trame.readthedocs.io/en/latest/trame.widgets.vuetify3.html#trame.widgets.vuetify3.VDataTable>`_.
@@ -131,6 +136,7 @@ class DataSelector(vuetify.VDataTableVirtual):
         self._subdirectory = subdirectory
         self._last_subdirectory = get_state_param(self.state, self._subdirectory)
         self._refresh_rate = refresh_rate
+        self._resizable = resizable
         self._select_strategy = select_strategy
         self._show_selected_files = TrameTuple.create(show_selected_files)
 
@@ -172,7 +178,7 @@ class DataSelector(vuetify.VDataTableVirtual):
                     vuetify.VIcon("mdi-close-box-outline", size=16)
                     vuetify.VTooltip("Clear All Selected Files", activator="parent")
 
-            with GridLayout(columns=2, stretch=True):
+            with GridLayout(columns=2, stretch=True, resizable=self._resizable and show_directories):
                 if show_directories:
                     with VBoxLayout(stretch=True):
                         vuetify.VListSubheader("Available Directories", classes="flex-0-1 justify-start pl-4")
