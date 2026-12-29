@@ -83,3 +83,27 @@ async def test_parameter_bindings() -> None:
                     )
 
     MyTrameApp()
+
+
+@pytest.mark.asyncio
+async def test_resizable() -> None:
+    class MyTrameApp(ThemedApp):
+        def __init__(self, server: Server = None) -> None:
+            server = get_server(None, client_type="vue3")
+            super().__init__(server=server)
+            self.create_ui()
+
+        def create_ui(self) -> None:
+            with super().create_ui() as layout:
+                with layout.content:
+                    default = DataSelector(v_model="test", directory="/")
+                    assert "nova-resizable" not in default._layout.html
+
+                    resizable = DataSelector(v_model="test", directory="/", resizable=True)
+                    assert "nova-resizable-grid" in resizable._layout.html
+
+                    # There is nothing to resize when the directory browser is hidden.
+                    no_directories = DataSelector(v_model="test", directory="/", subdirectory="bin", resizable=True)
+                    assert "nova-resizable" not in no_directories._layout.html
+
+    MyTrameApp()

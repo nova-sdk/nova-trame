@@ -214,6 +214,46 @@ class ComponentTab:
                         vuetify.VLabel("VBoxLayout Item 2")
                 # [ mixed boxes example 3 end ]
 
+            vuetify.VCardTitle("Resizable Layouts")
+            with html.Div():
+                # [ resizable layouts example ]
+                html.P("Drag the boundaries between elements to resize them.")
+                with HBoxLayout(id="resizable-hbox", classes="mb-4", gap=8, height=80, resizable=True):
+                    html.Div("Left", id="resizable-hbox-1", classes="bg-primary", stretch=True)
+                    html.Div(
+                        "Middle",
+                        v_if="resizable_show_middle",
+                        id="resizable-hbox-2",
+                        classes="bg-secondary",
+                        stretch=True,
+                    )
+                    html.Div("Right", id="resizable-hbox-3", classes="bg-error", stretch=True)
+                with HBoxLayout(id="resizable-sidebar", classes="mb-4", height=80, resizable=True):
+                    html.Div("Sidebar", id="resizable-sidebar-1", classes="bg-primary", style="width: 200px;")
+                    html.Div("Content", id="resizable-sidebar-2", classes="bg-secondary", stretch=True)
+                with VBoxLayout(id="resizable-vbox", classes="mb-4", resizable=True):
+                    html.Div("Top", id="resizable-vbox-1", classes="bg-primary", stretch=True, style="height: 80px;")
+                    html.Div(
+                        "Bottom", id="resizable-vbox-2", classes="bg-secondary", stretch=True, style="height: 80px;"
+                    )
+                with GridLayout(
+                    id="resizable-grid", classes="mb-4", columns=3, height=200, resizable=True, valign="stretch"
+                ):
+                    with html.Div(
+                        id="resizable-grid-1",
+                        classes="bg-primary",
+                        style="height: 0; min-height: 100%; overflow-y: scroll;",
+                    ):
+                        html.Div("Scrollable", style="height: 500px;")
+                    html.Div("Item 2", id="resizable-grid-2", classes="bg-secondary")
+                    html.Div("Item 3", id="resizable-grid-3", classes="bg-error")
+                    html.Div("Column Span", id="resizable-grid-4", classes="bg-error", column_span=2)
+                    html.Div("Item 5", id="resizable-grid-5", classes="bg-primary")
+                # [ resizable layouts example end ]
+                vuetify.VCheckbox(
+                    v_model=("resizable_show_middle", True), id="resizable-show-middle", label="Show middle element"
+                )
+
             vuetify.VCardTitle("Containment Components")
             with GridLayout(columns=3, halign="center", valign="center"):
                 InputField(text="Elevated Button", type="button")
@@ -275,6 +315,7 @@ class ComponentTab:
                     directory=("ds_params.directory", "/"),
                     subdirectory=("ds_params.subdirectory",),
                     refresh_rate=("ds_params.refresh_rate", 15),
+                    resizable=True,
                 )
             with GridLayout(classes="mb-1", columns=4, valign="center"):
                 InputField(v_model="nds_params.facility")
@@ -293,6 +334,7 @@ class ComponentTab:
                     show_selected_files=("false",),
                     allow_custom_directories=("nds_params.allow_custom_directories", True),
                     chips=True,
+                    resizable=True,
                 )
             with VBoxLayout(classes="border-md", height=400, style="flex-shrink: 0 !important"):
                 try:
