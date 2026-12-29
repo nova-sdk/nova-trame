@@ -7,6 +7,8 @@ class ResizableLayoutManager {
     constructor() {
         // Distance in pixels from a boundary at which the pointer can grab it.
         this.threshold = 6
+        // Distance in pixels that the pointer has to move before a press becomes a drag instead of a click.
+        this.dragThreshold = 3
         // Smallest size in pixels that a resize can shrink an item or track to.
         this.minSize = 32
 
@@ -27,6 +29,10 @@ class ResizableLayoutManager {
     findHit(event) {
         // Walk outwards so that the innermost resizable layout under the pointer wins.
         let element = event.target instanceof Element ? event.target : null
+        if (element && this.isOverScrollbar(element, event.clientX, event.clientY)) {
+            return null
+        }
+
         while (element) {
             if (element.classList.contains('nova-resizable')) {
                 const hit = this.hitTest(element, event.clientX, event.clientY)
@@ -38,6 +44,29 @@ class ResizableLayoutManager {
         }
 
         return null
+    }
+
+    isOverScrollbar(element, x, y) {
+        // The browser reports the scrolling element itself as the target when the pointer is over its scrollbar.
+        const style = window.getComputedStyle(element)
+        if (![style.overflowX, style.overflowY].some((overflow) => overflow === 'auto' || overflow === 'scroll')) {
+            return false
+        }
+
+        // Scrollbars sit between the client area and the border. Overlay scrollbars take up no space and so can't be
+        // detected here.
+        const rect = element.getBoundingClientRect()
+        const left = rect.left + element.clientLeft
+        const top = rect.top + element.clientTop
+        const insideBorders =
+            x >= rect.left + parseFloat(style.borderLeftWidth) &&
+            x < rect.right - parseFloat(style.borderRightWidth) &&
+            y >= rect.top + parseFloat(style.borderTopWidth) &&
+            y < rect.bottom - parseFloat(style.borderBottomWidth)
+        const insideClientArea =
+            x >= left && x < left + element.clientWidth && y >= top && y < top + element.clientHeight
+
+        return insideBorders && !insideClientArea
     }
 
     hitTest(container, x, y) {
@@ -267,12 +296,16 @@ class ResizableLayoutManager {
             return
         }
 
+        // This holds back the mousedown event so that dragging doesn't also operate whatever is under the pointer. If the
+        // press turns out to be a click, then onPointerUp sends it after all.
         event.preventDefault()
         event.stopPropagation()
 
         const horizontal = this.isHorizontal(hit)
         this.drag = {
             hit,
+            moved: false,
+            target: event.target,
             pointerId: event.pointerId,
             start: horizontal ? event.clientX : event.clientY,
             horizontal,
@@ -286,14 +319,66 @@ class ResizableLayoutManager {
             this.drag.items = this.measureFlexItems(hit.container, horizontal)
         }
 
+        document.body.classList.add('nova-resizing')
+        this.showIndicator(hit, true)
+    }
+
+    startDrag(drag) {
+        drag.moved = true
+
+        // Capturing redirects the click event to the container, so this has to wait until we know it isn't a click.
         try {
-            hit.container.setPointerCapture(event.pointerId)
+            drag.hit.container.setPointerCapture(drag.pointerId)
         } catch (e) {
             // Capture is a nicety; the document-level listeners still see the events without it.
         }
+    }
 
-        document.body.classList.add('nova-resizing')
-        this.showIndicator(hit, true)
+    replayPress(target, event) {
+        // Some components, such as Vuetify's selects, respond to mousedown instead of click.
+        const send = (type) =>
+            target.dispatchEvent(
+                new MouseEvent(type, {
+                    bubbles: true,
+                    cancelable: true,
+                    composed: true,
+                    view: window,
+                    detail: 1,
+                    button: 0,
+                    buttons: type === 'mousedown' ? 1 : 0,
+                    clientX: event.clientX,
+                    clientY: event.clientY,
+                    screenX: event.screenX,
+                    screenY: event.screenY,
+                    altKey: event.altKey,
+                    ctrlKey: event.ctrlKey,
+                    metaKey: event.metaKey,
+                    shiftKey: event.shiftKey,
+                })
+            )
+
+        // Browsers don't move the focus for simulated events. As with a real press, a handler can prevent this.
+        if (send('mousedown')) {
+            const focusable = target.closest(
+                'input, textarea, select, button, a[href], [tabindex], [contenteditable="true"]'
+            )
+            if (focusable) {
+                focusable.focus({ preventScroll: true })
+            } else if (document.activeElement) {
+                document.activeElement.blur()
+            }
+        }
+        send('mouseup')
+    }
+
+    suppressNextClick() {
+        // Releasing a drag still produces a click, which would trigger any click handlers around the layout.
+        const suppress = (event) => {
+            event.preventDefault()
+            event.stopPropagation()
+        }
+        window.addEventListener('click', suppress, { capture: true, once: true })
+        setTimeout(() => window.removeEventListener('click', suppress, true), 0)
     }
 
     clampPair(first, second, delta) {
@@ -377,6 +462,13 @@ class ResizableLayoutManager {
         const hit = drag.hit
         const delta = (drag.horizontal ? event.clientX : event.clientY) - drag.start
 
+        if (!drag.moved) {
+            if (Math.abs(delta) < this.dragThreshold) {
+                return
+            }
+            this.startDrag(drag)
+        }
+
         if (hit.mode === 'flex') {
             const [first, second] = this.clampPair(drag.firstSize, drag.secondSize, delta)
             this.resizeFlexItems(drag, first, second)
@@ -411,16 +503,26 @@ class ResizableLayoutManager {
             return
         }
 
-        const container = this.drag.hit.container
-        try {
-            container.releasePointerCapture(event.pointerId)
-        } catch (e) {
-            // Already released.
-        }
-
+        const { hit, moved, target } = this.drag
         this.drag = null
         document.body.classList.remove('nova-resizing')
         this.hideIndicator()
+
+        if (!moved) {
+            if (event.type === 'pointerup') {
+                this.replayPress(target, event)
+            }
+            return
+        }
+
+        try {
+            hit.container.releasePointerCapture(event.pointerId)
+        } catch (e) {
+            // Already released.
+        }
+        if (event.type === 'pointerup') {
+            this.suppressNextClick()
+        }
 
         // Some embedded views (e.g. Plotly with autosize) only relayout on window resizes.
         window.dispatchEvent(new Event('resize'))

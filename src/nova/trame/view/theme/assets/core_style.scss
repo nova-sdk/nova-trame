@@ -351,9 +351,8 @@ html.nova-resize-cursor-row * {
 body.nova-resizing {
     user-select: none;
 
-    /* Embedded views such as MatplotlibFigure would otherwise swallow the pointer events mid-drag. */
-    iframe,
-    canvas {
+    /* Embedded pages would otherwise swallow the pointer events mid-drag. */
+    iframe {
         pointer-events: none;
     }
 }
