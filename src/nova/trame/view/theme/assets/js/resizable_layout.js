@@ -77,6 +77,12 @@ class ResizableLayoutManager {
             return this.hitTestFlex(container, x, y, 'column')
         }
         if (container.classList.contains('nova-resizable-grid')) {
+            // The stylesheet overrides the grid's tracks on small screens, so a drag there would have no visible effect
+            // and would save the collapsed sizes over the ones used on larger screens.
+            if (window.getComputedStyle(container).getPropertyValue('--nova-grid-collapsed').trim() === '1') {
+                return null
+            }
+
             return this.hitTestGrid(container, x, y, 'column') || this.hitTestGrid(container, x, y, 'row')
         }
 

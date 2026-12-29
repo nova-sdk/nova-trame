@@ -303,6 +303,8 @@
         .d-grid.nova-resizable-grid {
             /* Row sizes from a drag-resize don't apply once the grid has collapsed to a single column. */
             grid-template-rows: none !important;
+            /* Tells resizable_layout.js not to offer resizing. */
+            --nova-grid-collapsed: 1;
         }
 
         .d-grid-item {
