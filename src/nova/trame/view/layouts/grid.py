@@ -23,6 +23,7 @@ class GridLayout(html.Div):
         valign: Optional[str] = None,
         gap: Optional[Union[int, str]] = "0em",
         stretch: bool = False,
+        resizable: bool = False,
         **kwargs: Any,
     ) -> None:
         """Constructor for GridLayout.
@@ -49,6 +50,10 @@ class GridLayout(html.Div):
             "4px" or "0.25em"). Defaults to no gap between items.
         stretch : optional[bool]
             If True, then this layout component will stretch to attempt to fill the space of it's parent container.
+            Defaults to False.
+        resizable : optional[bool]
+            If True, then the user can drag the right or bottom edge of a cell to resize the column or row boundary at
+            that edge. Sizes are kept in the browser only and reset when the page is reloaded. Requires ThemedApp.
             Defaults to False.
         kwargs : Any
             Additional keyword arguments to pass to html.Div.
@@ -86,6 +91,9 @@ class GridLayout(html.Div):
             classes += " flex-1-1 overflow-y-auto"
         else:
             classes += " flex-0-1"
+
+        if resizable:
+            classes += " nova-resizable nova-resizable-grid"
 
         v_show = kwargs.get("v_show", None)
         if v_show:

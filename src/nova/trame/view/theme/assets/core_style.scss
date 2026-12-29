@@ -300,8 +300,60 @@
             grid-template-columns: repeat(1, 1fr) !important;
         }
 
+        .d-grid.nova-resizable-grid {
+            /* Row sizes from a drag-resize don't apply once the grid has collapsed to a single column. */
+            grid-template-rows: none !important;
+        }
+
         .d-grid-item {
             grid-column: 1 / 1 !important;
         }
+    }
+}
+
+/* Drag-to-resize support for layouts created with resizable=True. See assets/js/resizable_layout.js. These rules live
+   outside of the theme block since the cursor and dragging classes are applied to the html and body elements. */
+.nova-resizable > * {
+    /* Allow items to shrink below their content size when resized. */
+    min-height: 0;
+    min-width: 0;
+}
+
+.nova-resize-indicator {
+    /* unquote stops libsass from trying to evaluate rgb() on a CSS variable. */
+    background-color: unquote("rgb(var(--v-theme-primary, 0, 120, 51))");
+    border-radius: 2px;
+    display: none;
+    opacity: 0.4;
+    pointer-events: none;
+    position: fixed;
+    z-index: 10000;
+
+    &.nova-resize-indicator--visible {
+        display: block;
+    }
+
+    &.nova-resize-indicator--active {
+        opacity: 0.8;
+    }
+}
+
+html.nova-resize-cursor-col,
+html.nova-resize-cursor-col * {
+    cursor: col-resize !important;
+}
+
+html.nova-resize-cursor-row,
+html.nova-resize-cursor-row * {
+    cursor: row-resize !important;
+}
+
+body.nova-resizing {
+    user-select: none;
+
+    /* Embedded views such as MatplotlibFigure would otherwise swallow the pointer events mid-drag. */
+    iframe,
+    canvas {
+        pointer-events: none;
     }
 }
