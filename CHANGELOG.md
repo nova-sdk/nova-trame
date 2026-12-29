@@ -1,3 +1,8 @@
+### nova-trame, 1.13.0
+
+* `GridLayout`, `HBoxLayout`, and `VBoxLayout` now support a `resizable` parameter that allows users to drag panels to resize them (thanks to John Duggan).
+* `DataSelector` and `NeutronDataSelector` also support this parameter to allow resizing the directory and file lists (thanks to John Duggan).
+
 ### nova-trame, 1.12.0
 
 * Add `TabHelper` to make creating tabbed views simpler (thanks to John Duggan).

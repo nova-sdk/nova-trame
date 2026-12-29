@@ -216,7 +216,6 @@ class ComponentTab:
 
             vuetify.VCardTitle("Resizable Layouts")
             with html.Div():
-                # [ resizable layouts example ]
                 html.P("Drag the boundaries between elements to resize them.")
                 with HBoxLayout(id="resizable-hbox", classes="mb-4", gap=8, height=80, resizable=True):
                     html.Div("Left", id="resizable-hbox-1", classes="bg-primary", stretch=True)
@@ -228,9 +227,11 @@ class ComponentTab:
                         stretch=True,
                     )
                     html.Div("Right", id="resizable-hbox-3", classes="bg-error", stretch=True)
+                # [ resizable layouts example ]
                 with HBoxLayout(id="resizable-sidebar", classes="mb-4", height=80, resizable=True):
                     html.Div("Sidebar", id="resizable-sidebar-1", classes="bg-primary", style="width: 200px;")
                     html.Div("Content", id="resizable-sidebar-2", classes="bg-secondary", stretch=True)
+                # [ resizable layouts example end ]
                 with VBoxLayout(id="resizable-vbox", classes="mb-4", resizable=True):
                     html.Div("Top", id="resizable-vbox-1", classes="bg-primary", stretch=True, style="height: 80px;")
                     html.Div(
@@ -249,7 +250,6 @@ class ComponentTab:
                     html.Div("Item 3", id="resizable-grid-3", classes="bg-error")
                     html.Div("Column Span", id="resizable-grid-4", classes="bg-error", column_span=2)
                     html.Div("Item 5", id="resizable-grid-5", classes="bg-primary")
-                # [ resizable layouts example end ]
                 vuetify.VCheckbox(
                     v_model=("resizable_show_middle", True), id="resizable-show-middle", label="Show middle element"
                 )

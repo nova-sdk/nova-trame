@@ -53,8 +53,8 @@ class GridLayout(html.Div):
             Defaults to False.
         resizable : optional[bool]
             If True, then the user can drag the right or bottom edge of a cell to resize the column or row boundary at
-            that edge. Sizes are kept in the browser only and reset when the page is reloaded. Requires ThemedApp.
-            Defaults to False.
+            that edge. Sizes are kept in the browser only and reset when the page is reloaded. Grids can't be resized on
+            small screens, where they collapse to a single column. Requires ThemedApp. Defaults to False.
         kwargs : Any
             Additional keyword arguments to pass to html.Div.
 
