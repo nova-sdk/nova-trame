@@ -1,6 +1,6 @@
 [project]
 name = "nova-trame"
-version = "1.13.0"
+version = "1.14.0"
 description = "A Python Package for injecting curated themes and custom components into Trame applications"
 authors = [
     { name = "John Duggan", email = "dugganjw@ornl.gov" },
@@ -87,6 +87,10 @@ packages = ["src/nova"]
 testpaths = ["tests"]
 python_files = ["test*.py"]
 norecursedirs = [".git", "tmp*", "_tmp*", "__pycache__"]
+filterwarnings = [
+    # altair.datasets uses an option deprecated in pandas v3.
+    "ignore:The 'convert_dates' keyword in read_json is deprecated:DeprecationWarning:altair.datasets",
+]
 
 [tool.ruff]
 exclude = [".pixi"]

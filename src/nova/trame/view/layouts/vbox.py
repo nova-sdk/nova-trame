@@ -23,6 +23,7 @@ class VBoxLayout(html.Div):
         gap: Optional[Union[int, str]] = "0em",
         vspace: Optional[Union[int, str]] = "0em",
         stretch: bool = False,
+        resizable: bool = False,
         **kwargs: Any,
     ) -> None:
         """Constructor for VBoxLayout.
@@ -50,6 +51,9 @@ class VBoxLayout(html.Div):
         stretch : optional[bool]
             If True, then this layout component will stretch to attempt to fill the space of it's parent container.
             Defaults to False.
+        resizable : optional[bool]
+            If True, then the user can drag the boundary between two neighbouring children to resize them. Sizes are
+            kept in the browser only and reset when the page is reloaded. Requires ThemedApp. Defaults to False.
         kwargs : Any
             Additional keyword arguments to pass to html.Div.
 
@@ -74,6 +78,9 @@ class VBoxLayout(html.Div):
             classes += " flex-1-1 overflow-y-auto"
         else:
             classes += " flex-0-1"
+
+        if resizable:
+            classes += " nova-resizable nova-resizable-column"
 
         v_show = kwargs.get("v_show", None)
         if v_show:

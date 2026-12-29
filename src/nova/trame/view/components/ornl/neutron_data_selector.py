@@ -44,6 +44,7 @@ class NeutronDataSelector(DataSelector):
         subdirectory: Union[str, Tuple] = "",
         refresh_rate: Union[int, Tuple] = 30,
         select_strategy: Union[str, Tuple] = "all",
+        resizable: bool = False,
         **kwargs: Any,
     ) -> None:
         """Constructor for DataSelector.
@@ -100,6 +101,10 @@ class NeutronDataSelector(DataSelector):
         select_strategy : Union[str, Tuple], optional
             The selection strategy to pass to the `VDataTable component <https://trame.readthedocs.io/en/latest/trame.widgets.vuetify3.html#trame.widgets.vuetify3.VDataTable>`__.
             If unset, the `all` strategy will be used.
+        resizable : bool, optional
+            If true, then the user can drag the boundary between the directory browser and the file list to resize them.
+            This has no effect when the directory browser is hidden. Note that this parameter does not support Trame
+            bindings. Defaults to False.
         **kwargs
             All other arguments will be passed to the underlying
             `VDataTable component <https://trame.readthedocs.io/en/latest/trame.widgets.vuetify3.html#trame.widgets.vuetify3.VDataTable>`_.
@@ -150,6 +155,7 @@ class NeutronDataSelector(DataSelector):
             refresh_rate=refresh_rate,
             select_strategy=select_strategy,
             show_selected_files=show_selected_files,
+            resizable=resizable,
             **kwargs,
         )
 

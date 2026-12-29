@@ -199,7 +199,11 @@ class ThemedApp:
         js_path = (Path(__file__).parent / "assets" / "js").resolve()
         self.server.enable_module(
             {
-                "scripts": ["assets/js/lodash.min.js", "assets/js/delay_manager.js"],
+                "scripts": [
+                    "assets/js/lodash.min.js",
+                    "assets/js/delay_manager.js",
+                    "assets/js/resizable_layout.js",
+                ],
                 "serve": {"assets/js": js_path},
             }
         )

@@ -45,6 +45,9 @@ def _setup_selenium() -> Firefox:
     options = FirefoxOptions()
     options.add_argument("-headless")
     options.add_argument("--height=20000")
+    # Overlay scrollbars take up no space, which would make it impossible to test how scrollbars are handled.
+    options.set_preference("widget.gtk.overlay-scrollbars.enabled", False)
+    options.set_preference("widget.windows.overlay-scrollbars.enabled", False)
 
     driver = Firefox(options=options)
     driver.get(SERVER_URL)
