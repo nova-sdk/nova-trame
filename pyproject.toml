@@ -87,6 +87,10 @@ packages = ["src/nova"]
 testpaths = ["tests"]
 python_files = ["test*.py"]
 norecursedirs = [".git", "tmp*", "_tmp*", "__pycache__"]
+filterwarnings = [
+    # altair.datasets uses an option deprecated in pandas v3.
+    "ignore:The 'convert_dates' keyword in read_json is deprecated:DeprecationWarning:altair.datasets",
+]
 
 [tool.ruff]
 exclude = [".pixi"]
